@@ -25,9 +25,18 @@ CASES = [
     ("Đáp số: -0", "0", False),
     ("Đáp số: 12", "12", True),
     ("  Đáp số: 12", "12", False),
+    ("Đáp số: 42.", "42", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Dấu chấm cuối sau số nguyên: verifier yếu bắt token số cuối, "
+        "nhưng C1 đòi đúng literal sau 'Đáp số: ' nên '42.' bị loại."
+    ),
+    "text": "Đáp số: 42.",
+    "answer": "42",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():

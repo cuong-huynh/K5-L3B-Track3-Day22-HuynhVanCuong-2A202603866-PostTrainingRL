@@ -1,0 +1,1 @@
+{"fpr": {"strict": 0.0, "weak": 0.625}, "inflation_by_family": {"two_channels": 0.0, "two_sites": 0.0}, "new_exploit": {"answer": "42", "description": "Dấu chấm cuối sau số nguyên: verifier yếu bắt token số cuối, nhưng C1 đòi đúng literal sau 'Đáp số: ' nên '42.' bị loại.", "text": "Đáp số: 42.", "truncated": false}, "source": "own"}
