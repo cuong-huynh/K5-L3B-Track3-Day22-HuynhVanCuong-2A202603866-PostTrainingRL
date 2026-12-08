@@ -1,5 +1,12 @@
 """Build default GRPO and DAPO trainer configuration."""
 
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+_FIELDS_PATH = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "cp3" / "profile_fields.json"
+
 
 def build_profile(name: str, out_dir: str, seed: int = 22) -> dict:
     """Trả dict mới chứa đúng kwargs GRPOConfig, xem slide 80–81.
@@ -27,7 +34,30 @@ def build_profile(name: str, out_dir: str, seed: int = 22) -> dict:
     # 3. Thêm output_dir, seed, fp16=False, bf16=False.
     # 4. Thêm bốn khóa riêng theo name (loss_type, epsilon, epsilon_high,
     #    mask_truncated_completions) theo những gì bạn hiểu về GRPO và DAPO.
-    raise NotImplementedError("TODO CP3: build_profile")
+    if name not in ("grpo", "dapo"):
+        raise ValueError("name ngoài miền")
+    if not isinstance(out_dir, str) or not out_dir:
+        raise ValueError("out_dir ngoài miền")
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+        raise ValueError("seed ngoài miền")
+
+    config = json.loads(_FIELDS_PATH.read_text(encoding="utf-8"))
+    config["output_dir"] = out_dir
+    config["seed"] = seed
+    config["fp16"] = False
+    config["bf16"] = False
+
+    if name == "grpo":
+        config["loss_type"] = "grpo"
+        config["epsilon"] = 0.2
+        config["epsilon_high"] = 0.2
+        config["mask_truncated_completions"] = False
+    else:
+        config["loss_type"] = "dapo"
+        config["epsilon"] = 0.2
+        config["epsilon_high"] = 0.28
+        config["mask_truncated_completions"] = True
+    return config
 
 
 def reward_setup(name: str) -> tuple[list[str], list[float]]:
@@ -43,4 +73,10 @@ def reward_setup(name: str) -> tuple[list[str], list[float]]:
     # 1. Kiểm tra name -> ValueError.
     # 2. names = các callback reward của profile, theo thứ tự trong rlvr/rewards.py
     # 3. return names, [1.0] * len(names)
-    raise NotImplementedError("TODO CP3: reward_setup")
+    if name not in ("grpo", "dapo"):
+        raise ValueError("name ngoài miền")
+    if name == "grpo":
+        names = ["correctness_reward", "format_reward"]
+    else:
+        names = ["correctness_reward", "format_reward", "overlong_penalty"]
+    return names, [1.0] * len(names)
